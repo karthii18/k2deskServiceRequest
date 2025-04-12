@@ -27,6 +27,23 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class ServiceCategoryController {
     private final ServiceCategoryService serviceCategoryService;
+//    @Operation(summary = "Create Category", description = "Create Service Category")
+//    @ApiResponses(value = {
+//            @ApiResponse(responseCode = "201", description = "Registered Successfully", useReturnTypeSchema = true),
+//            @ApiResponse(responseCode = "400", description = "Invalid input",content = @Content(mediaType = "application/json",
+//                    schema = @Schema(implementation = ErrorResponse.class))),
+//            @ApiResponse(responseCode = "409", description = "Category Already Exists",content = @Content(mediaType = "application/json",
+//                    schema = @Schema(implementation = ErrorResponse.class)))
+//    })
+//    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+//    @ResponseStatus(HttpStatus.CREATED)
+//    public ServiceCategoryDto createCategory(
+//            @RequestPart(name = "categoryData") @Valid ServiceCategoryDto serviceCategoryDto,
+//            @RequestPart("image") MultipartFile image
+//    ) throws IOException {
+//
+//        return serviceCategoryService.createCategory(serviceCategoryDto, image);
+//    }
     @Operation(summary = "Create Category", description = "Create Service Category")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "201", description = "Registered Successfully", useReturnTypeSchema = true),
@@ -35,24 +52,7 @@ public class ServiceCategoryController {
             @ApiResponse(responseCode = "409", description = "Category Already Exists",content = @Content(mediaType = "application/json",
                     schema = @Schema(implementation = ErrorResponse.class)))
     })
-    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @ResponseStatus(HttpStatus.CREATED)
-    public ServiceCategoryDto createCategory(
-            @RequestPart(name = "categoryData") @Valid ServiceCategoryDto serviceCategoryDto,
-            @RequestPart("image") MultipartFile image
-    ) throws IOException {
-
-        return serviceCategoryService.createCategory(serviceCategoryDto, image);
-    }
-    @Operation(summary = "Create Category", description = "Create Service Category")
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "201", description = "Registered Successfully", useReturnTypeSchema = true),
-            @ApiResponse(responseCode = "400", description = "Invalid input",content = @Content(mediaType = "application/json",
-                    schema = @Schema(implementation = ErrorResponse.class))),
-            @ApiResponse(responseCode = "409", description = "Category Already Exists",content = @Content(mediaType = "application/json",
-                    schema = @Schema(implementation = ErrorResponse.class)))
-    })
-    @PostMapping(path="/test",consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PostMapping(path="/create",consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
     public ServiceCategoryDto createCategoryTest(
             @RequestParam("categoryName") String categoryName,
