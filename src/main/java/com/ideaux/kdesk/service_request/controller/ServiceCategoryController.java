@@ -98,4 +98,17 @@ public class ServiceCategoryController {
             @PathVariable UUID categoryId){
         return serviceCategoryService.getCategory(categoryId);
     }
+
+    @Operation(summary = "Delete a Category By Id", description = "Get  Service Category")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200",description = " Success"),
+            @ApiResponse(responseCode = "400", description = "Invalid input"),
+    })
+    @DeleteMapping("/{categoryId}")
+    @ResponseStatus(HttpStatus.OK)
+    public String deleteCategory(
+            @PathVariable UUID categoryId){
+         serviceCategoryService.deleteCategory(categoryId);
+         return  "Deleted Successfully";
+    }
 }

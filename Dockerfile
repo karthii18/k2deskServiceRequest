@@ -6,7 +6,7 @@ WORKDIR /app
 COPY target/*.jar app.jar
 
 # Expose the application port
-EXPOSE 8761
+EXPOSE 9002
 
 # Set the startup command
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]

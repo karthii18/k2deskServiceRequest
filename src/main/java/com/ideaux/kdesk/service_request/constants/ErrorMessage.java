@@ -11,4 +11,6 @@ public class ErrorMessage {
     public static final String SERVICE_REQUEST_ALREADY_CANCELED = "Service Request is already in cancelled state";
 
     public static final String IMAGE_NOT_FOUND = "No Image found for the given ID";
+
+    public static final String PROVIDER_CATEGORY_NOT_FOUND = "Provider Category not found";
 }
