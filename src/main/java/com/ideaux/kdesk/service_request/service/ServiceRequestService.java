@@ -44,7 +44,7 @@ public class ServiceRequestService {
                 ,ServiceRequestDto.class);
     }
 
-    public ServiceRequestDto AcceptRequest(UUID requestId, UUID providerId ) {
+    public ServiceRequestDto acceptRequest(UUID requestId, UUID providerId ) {
        ServiceRequestEntity request= serviceRequestPersistence.findById(requestId);
        if(request.getStatus()==RequestStatus.Accepted){
            throw new BadRequestException(SERVICE_REQUEST_ALREADY_ACCEPTED);
@@ -81,4 +81,15 @@ public class ServiceRequestService {
                 ,ServiceRequestDto.class);
     }
 
+    public List<ServiceRequestDto> findByUser(UUID userId) {
+       return serviceRequestPersistence.findAllByUserId(userId)
+               .stream().map(entity->modelMapper.map(entity,ServiceRequestDto.class))
+               .toList();
+    }
+
+    public List<ServiceRequestDto> findByProvider(UUID providerId) {
+        return serviceRequestPersistence.findAllByProvider(providerId)
+                .stream().map(entity->modelMapper.map(entity,ServiceRequestDto.class))
+                .toList();
+    }
 }

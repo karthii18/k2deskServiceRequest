@@ -45,6 +45,30 @@ public class ServiceRequestController {
     ){
         return serviceRequestService.findAll();
     }
+    @Operation(summary = "Get All Service Request for a User", description = "Get All Service Request for a User")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200",description = "created Successfully",useReturnTypeSchema = true),
+            @ApiResponse(responseCode = "400", description = "Invalid input"),
+    })
+    @GetMapping("/user/{userId}")
+    @ResponseStatus(HttpStatus.OK)
+    public List<ServiceRequestDto> getAllServiceRequestBy(
+            @PathVariable("userId") UUID userId
+    ){
+        return serviceRequestService.findByUser(userId);
+    }
+    @Operation(summary = "Get All Service Request for a provider", description = "Get All Service Request for a provider")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200",description = "created Successfully",useReturnTypeSchema = true),
+            @ApiResponse(responseCode = "400", description = "Invalid input"),
+    })
+    @GetMapping("/provider/{providerId}")
+    @ResponseStatus(HttpStatus.OK)
+    public List<ServiceRequestDto> getAllServiceRequestByProvider(
+            @PathVariable("providerId") UUID providerId
+    ){
+        return serviceRequestService.findByProvider(providerId);
+    }
 
     @Operation(summary = "Get A Service Request", description = "Get A Service Request by Request Id")
     @ApiResponses(value = {
@@ -59,6 +83,19 @@ public class ServiceRequestController {
         return serviceRequestService.findById(requestId);
     }
 
+    @Operation(summary = "Accept a Service Request", description = "Accept A Service Request")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200",description = "created Successfully",useReturnTypeSchema = true),
+            @ApiResponse(responseCode = "400", description = "Invalid input"),
+    })
+    @PutMapping("{requestId}/accept/{providerId}")
+    @ResponseStatus(HttpStatus.OK)
+    public ServiceRequestDto acceptServiceRequest(
+           @PathVariable("requestId")UUID requestId,
+           @PathVariable("providerId")UUID providerId
+    ){
+        return serviceRequestService.acceptRequest(requestId, providerId);
+    }
     @Operation(summary = "Update A Service Request", description = "Update A Service Request")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200",description = "created Successfully",useReturnTypeSchema = true),
