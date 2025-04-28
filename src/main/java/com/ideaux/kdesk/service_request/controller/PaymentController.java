@@ -1,5 +1,6 @@
 package com.ideaux.kdesk.service_request.controller;
 
+import com.ideaux.kdesk.service_request.model.MonthlyPaymentSummaryDTO;
 import com.ideaux.kdesk.service_request.model.PaymentDto;
 import com.ideaux.kdesk.service_request.service.PaymentService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -10,7 +11,9 @@ import jakarta.ws.rs.Path;
 import jakarta.ws.rs.QueryParam;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
@@ -64,5 +67,26 @@ public class PaymentController {
         return paymentService.getAll(customerId,fromDate,toDate);
     }
 
+//for Dashboard
+@GetMapping("/summary/monthly")
+public ResponseEntity<List<MonthlyPaymentSummaryDTO>> getMonthlyPaymentSummary(
+        @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startDate,
+        @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endDate) {
+    return ResponseEntity.ok(paymentService.getMonthlyPaymentSummary(startDate, endDate));
+}
 
+    @GetMapping("/summary/last-months/{months}")
+    public ResponseEntity<List<MonthlyPaymentSummaryDTO>> getPaymentSummaryForLastMonths(@PathVariable int months) {
+        return ResponseEntity.ok(paymentService.getPaymentSummaryForLastMonths(months));
+    }
+
+    @GetMapping("/summary/year/{year}")
+    public ResponseEntity<List<MonthlyPaymentSummaryDTO>> getPaymentSummaryForYear(@PathVariable int year) {
+        return ResponseEntity.ok(paymentService.getPaymentSummaryForYear(year));
+    }
+
+    @GetMapping("/summary/current-year")
+    public ResponseEntity<List<MonthlyPaymentSummaryDTO>> getPaymentSummaryForCurrentYear() {
+        return ResponseEntity.ok(paymentService.getPaymentSummaryForCurrentYear());
+    }
 }

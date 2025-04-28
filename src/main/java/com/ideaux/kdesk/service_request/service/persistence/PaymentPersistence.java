@@ -2,11 +2,14 @@ package com.ideaux.kdesk.service_request.service.persistence;
 
 import com.ideaux.kdesk.service_request.entity.PaymentDetails;
 import com.ideaux.kdesk.service_request.exception.RecordNotFoundException;
+import com.ideaux.kdesk.service_request.model.MonthlyPaymentSummary;
 import com.ideaux.kdesk.service_request.repository.PaymentRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cloud.context.named.NamedContextFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.data.jpa.domain.Specification;
+
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -31,4 +34,7 @@ public class PaymentPersistence {
   }
 
 
+    public List<MonthlyPaymentSummary> getMonthlyPaymentSummary(LocalDateTime startDate, LocalDateTime endDate) {
+        return paymentRepository.getMonthlyPaymentSummary(startDate, endDate);
+    }
 }
