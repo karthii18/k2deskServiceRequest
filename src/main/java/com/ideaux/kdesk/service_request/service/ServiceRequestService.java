@@ -1,10 +1,13 @@
 package com.ideaux.kdesk.service_request.service;
 
 import com.ideaux.kdesk.service_request.customData.RequestStatus;
+import com.ideaux.kdesk.service_request.entity.ProviderCategory;
 import com.ideaux.kdesk.service_request.entity.ServiceRequestEntity;
 import com.ideaux.kdesk.service_request.exception.BadRequestException;
 import com.ideaux.kdesk.service_request.model.ServiceRequestDto;
+import com.ideaux.kdesk.service_request.service.persistence.ProviderCategoryPersistence;
 import com.ideaux.kdesk.service_request.service.persistence.ServiceRequestPersistence;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
@@ -15,18 +18,35 @@ import java.util.stream.Collectors;
 
 import static com.ideaux.kdesk.service_request.constants.ErrorMessage.SERVICE_REQUEST_ALREADY_ACCEPTED;
 import static com.ideaux.kdesk.service_request.constants.ErrorMessage.SERVICE_REQUEST_ALREADY_CANCELED;
+import static com.ideaux.kdesk.service_request.constants.NotificationConstants.NEW_REQUEST;
+import static com.ideaux.kdesk.service_request.constants.NotificationConstants.RAISED_REQUEST;
 
 @Service
 @RequiredArgsConstructor
 public class ServiceRequestService {
     private final ModelMapper modelMapper;
     private final ServiceRequestPersistence serviceRequestPersistence;
+    private final ProviderCategoryPersistence providerCategoryPersistence;
+    private final NotificationService notificationService;
 
+    @Transactional
     public ServiceRequestDto create(ServiceRequestDto serviceRequestDto) {
+
+
         serviceRequestDto.setStatus(RequestStatus.Requested);
-        return modelMapper.map(serviceRequestPersistence
-                .save(modelMapper.map(serviceRequestDto, ServiceRequestEntity.class))
-                ,ServiceRequestDto.class);
+        ServiceRequestEntity result=serviceRequestPersistence
+                .save(modelMapper.map(serviceRequestDto, ServiceRequestEntity.class));
+
+
+       List<ProviderCategory> list=providerCategoryPersistence.findByServiceCategory(result.getServiceCategory());
+        list.forEach(provider->{
+            notificationService.sendNotification(
+                    provider.getProviderId(),
+                    NEW_REQUEST,
+                    String.format(RAISED_REQUEST,provider.getServiceCategory().getCategoryName()));
+        });
+        return modelMapper.map(result,ServiceRequestDto.class);
+
     }
     public ServiceRequestDto findById(UUID id) {
         return modelMapper.map(serviceRequestPersistence.findById(id),ServiceRequestDto.class);

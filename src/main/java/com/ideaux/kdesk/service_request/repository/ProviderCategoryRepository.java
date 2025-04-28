@@ -2,6 +2,7 @@ package com.ideaux.kdesk.service_request.repository;
 
 import com.ideaux.kdesk.service_request.entity.ProviderCategory;
 
+import com.ideaux.kdesk.service_request.entity.ServiceCategoryEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -16,4 +17,6 @@ public interface ProviderCategoryRepository extends JpaRepository<ProviderCatego
     // Find provider categories that contain a specific zip code
     @Query("SELECT pc FROM ProviderCategory pc JOIN pc.zipCodes zc WHERE zc = :zipCode")
     List<ProviderCategory> findByZipCode(@Param("zipCode") String zipCode);
+
+    List<ProviderCategory> findByServiceCategory(ServiceCategoryEntity serviceCategory);
 }

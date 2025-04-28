@@ -1,7 +1,9 @@
 package com.ideaux.kdesk.service_request.service.persistence;
 
 import com.ideaux.kdesk.service_request.entity.ProviderCategory;
+import com.ideaux.kdesk.service_request.entity.ServiceCategoryEntity;
 import com.ideaux.kdesk.service_request.exception.RecordNotFoundException;
+import com.ideaux.kdesk.service_request.model.ServiceCategoryDto;
 import com.ideaux.kdesk.service_request.repository.ProviderCategoryRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -32,5 +34,9 @@ public class ProviderCategoryPersistence {
 
     public List<ProviderCategory> findByZipCode(String zipCode) {
         return providerCategoryRepository.findByZipCode(zipCode);
+    }
+
+    public List<ProviderCategory> findByServiceCategory(ServiceCategoryEntity serviceCategory) {
+        return providerCategoryRepository.findByServiceCategory(serviceCategory);
     }
 }

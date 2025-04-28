@@ -13,4 +13,6 @@ public class ErrorMessage {
     public static final String IMAGE_NOT_FOUND = "No Image found for the given ID";
 
     public static final String PROVIDER_CATEGORY_NOT_FOUND = "Provider Category not found";
+
+    public static final String PAYMENT_DETAILS_NOT_FOUND = "Payment Details not found";
 }
