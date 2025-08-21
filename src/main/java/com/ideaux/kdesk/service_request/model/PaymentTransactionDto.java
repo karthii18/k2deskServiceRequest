@@ -39,5 +39,6 @@ public class PaymentTransactionDto {
     private UserDto providerInfo;
     private Double commission;
     private Double totalValue;
+    private Double gst;
 
 }

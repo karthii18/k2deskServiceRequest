@@ -276,6 +276,7 @@ public class PaymentService {
                                 ServiceCategoryEntity category = request.getServiceCategory();
                                 dto.setCommission(category.getCommission());
                                 dto.setTotalValue(category.getTotalValue());
+                                dto.setGst(category.getGst());
                             }
                         });
                     }

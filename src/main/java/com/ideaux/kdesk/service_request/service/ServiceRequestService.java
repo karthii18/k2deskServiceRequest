@@ -210,10 +210,22 @@ public class ServiceRequestService {
                     if (dto.getProviderId() != null) {
                         dto.setProviderInfo(userServiceClient.getUserById(dto.getProviderId()));
                     }
+//                    ReviewDto matchingReview = reviewMap.get(dto.getRequestId());
+//                    if (matchingReview != null) {
+//                        dto.setRating(matchingReview.getRating());
+//                    }
                     ReviewDto matchingReview = reviewMap.get(dto.getRequestId());
-                    if (matchingReview != null) {
-                        dto.setRating(matchingReview.getRating());
+
+                    if (matchingReview == null && dto.getProviderId() != null) {
+                        matchingReview = review.stream()
+                                .filter(r -> Objects.equals(r.getProviderId(), dto.getProviderId())
+                                        && Objects.equals(r.getUserId(), dto.getUserId()))
+                                .findFirst()
+                                .orElse(null);
                     }
+
+                    dto.setRating(matchingReview != null ? matchingReview.getRating() : 0);
+
                     return dto;
                 })
                 .toList();
@@ -371,29 +383,12 @@ public class ServiceRequestService {
         return response;
     }
 
-    private boolean isWithinRange(String pinCode1, String pinCode2, String serviceRange) {
-        Optional<double[]> coord1 = getCoordinatesByPincode(pinCode1);
-        Optional<double[]> coord2 = getCoordinatesByPincode(pinCode2);
-
-        if (coord1.isEmpty() || coord2.isEmpty()) {
-            throw new IllegalArgumentException("Coordinates not found for one of the pincodes");
-        }
-
-        double[] coords1 = coord1.get();
-        double[] coords2 = coord2.get();
-
-        double distance = calculateDistance(coords1[0], coords1[1], coords2[0], coords2[1]);
-        double rangeInKm = Double.parseDouble(serviceRange);
-        return distance <= rangeInKm;
-    }
-
 //    private boolean isWithinRange(String pinCode1, String pinCode2, String serviceRange) {
 //        Optional<double[]> coord1 = getCoordinatesByPincode(pinCode1);
 //        Optional<double[]> coord2 = getCoordinatesByPincode(pinCode2);
 //
 //        if (coord1.isEmpty() || coord2.isEmpty()) {
-//            log.warn("Coordinates not found for pinCode1={} or pinCode2={}", pinCode1, pinCode2);
-//            return false;
+//            throw new IllegalArgumentException("Coordinates not found for one of the pincodes");
 //        }
 //
 //        double[] coords1 = coord1.get();
@@ -403,6 +398,23 @@ public class ServiceRequestService {
 //        double rangeInKm = Double.parseDouble(serviceRange);
 //        return distance <= rangeInKm;
 //    }
+
+    private boolean isWithinRange(String pinCode1, String pinCode2, String serviceRange) {
+        Optional<double[]> coord1 = getCoordinatesByPincode(pinCode1);
+        Optional<double[]> coord2 = getCoordinatesByPincode(pinCode2);
+
+        if (coord1.isEmpty() || coord2.isEmpty()) {
+            log.warn("Coordinates not found for pinCode1={} or pinCode2={}", pinCode1, pinCode2);
+            return false;
+        }
+
+        double[] coords1 = coord1.get();
+        double[] coords2 = coord2.get();
+
+        double distance = calculateDistance(coords1[0], coords1[1], coords2[0], coords2[1]);
+        double rangeInKm = Double.parseDouble(serviceRange);
+        return distance <= rangeInKm;
+    }
 
 
     private Optional<double[]> getCoordinatesByPincode(String pinCode) {
