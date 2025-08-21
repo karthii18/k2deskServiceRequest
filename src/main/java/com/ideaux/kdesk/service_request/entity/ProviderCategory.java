@@ -24,9 +24,11 @@ public class ProviderCategory extends AuditEntity {
 
     private UUID providerId;
 
-    @ManyToOne
-    @JoinColumn(name = "service_category_id")
-    private ServiceCategoryEntity serviceCategory;
+//    @ManyToOne
+//    @JoinColumn(name = "service_category_id")
+//    private ServiceCategoryEntity serviceCategory;
+
+    private UUID serviceCategoryId;
 
     @ElementCollection
     @CollectionTable(name = "provider_category_zip_codes",

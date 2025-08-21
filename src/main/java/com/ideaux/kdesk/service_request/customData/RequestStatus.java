@@ -8,4 +8,5 @@ public enum RequestStatus {
     Pending,
     Completed,
     InProgress,
+    Paid
 }

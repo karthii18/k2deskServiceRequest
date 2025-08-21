@@ -26,9 +26,10 @@ public class ProviderCategoryService {
     public ProviderCategoryDto create(CreateProviderCategory requestbody) {
 
         ProviderCategory entity = ProviderCategory.builder()
-                .serviceCategory(serviceCategoryPersistence.getCategory(requestbody.getServiceCategoryId()))
+                .serviceCategoryId(requestbody.getServiceCategoryId())
+//                .serviceCategory(serviceCategoryPersistence.getCategory(requestbody.getServiceCategoryId()))
                 .providerId(requestbody.getProviderId())
-                .zipCodes(requestbody.getZipCodes())
+//                .zipCodes(requestbody.getZipCodes())
                 .build();
         return modelMapper.map(providerCategoryPersistence.save(entity), ProviderCategoryDto.class);
     }

@@ -18,5 +18,7 @@ public interface ProviderCategoryRepository extends JpaRepository<ProviderCatego
     @Query("SELECT pc FROM ProviderCategory pc JOIN pc.zipCodes zc WHERE zc = :zipCode")
     List<ProviderCategory> findByZipCode(@Param("zipCode") String zipCode);
 
-    List<ProviderCategory> findByServiceCategory(ServiceCategoryEntity serviceCategory);
+//    List<ProviderCategory> findByServiceCategory(ServiceCategoryEntity serviceCategory);
+
+    List<ProviderCategory> findByServiceCategoryId(UUID categoryId);
 }

@@ -37,6 +37,6 @@ public class ProviderCategoryPersistence {
     }
 
     public List<ProviderCategory> findByServiceCategory(ServiceCategoryEntity serviceCategory) {
-        return providerCategoryRepository.findByServiceCategory(serviceCategory);
+        return providerCategoryRepository.findByServiceCategoryId(serviceCategory.getCategoryId());
     }
 }

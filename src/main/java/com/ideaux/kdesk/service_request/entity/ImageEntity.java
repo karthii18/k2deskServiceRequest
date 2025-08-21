@@ -22,7 +22,7 @@ public class ImageEntity extends AuditEntity{
     private String imageName;
     private String imageType;
     private String imageUrl;
-    @Column(name = "image_data", nullable = false)
+    @Column(name = "image_data", nullable = true)
     @Lob
     private byte[] imageData;
 

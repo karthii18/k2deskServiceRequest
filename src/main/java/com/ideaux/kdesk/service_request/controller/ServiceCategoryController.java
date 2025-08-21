@@ -1,6 +1,8 @@
 package com.ideaux.kdesk.service_request.controller;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ideaux.kdesk.service_request.exception.ErrorResponse;
+import com.ideaux.kdesk.service_request.model.CreateCategoryRequest;
 import com.ideaux.kdesk.service_request.model.ServiceCategoryDto;
 import com.ideaux.kdesk.service_request.service.ServiceCategoryService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -12,15 +14,17 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.awt.*;
 import java.io.IOException;
+import java.util.*;
 import java.util.List;
-import java.util.UUID;
 
 @RestController
 @RequestMapping("/category")
@@ -52,25 +56,21 @@ public class ServiceCategoryController {
             @ApiResponse(responseCode = "409", description = "Category Already Exists",content = @Content(mediaType = "application/json",
                     schema = @Schema(implementation = ErrorResponse.class)))
     })
-    @PostMapping(path="/create",consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PostMapping(path="/create")
     @ResponseStatus(HttpStatus.CREATED)
     public ServiceCategoryDto createCategoryTest(
-            @RequestParam("categoryName") String categoryName,
-            @RequestParam("description") String description,
-            @RequestParam("commission") Double commission,
-            @RequestParam("tags") String tags,
-            @Parameter(
-                    description = "Image file to be uploaded (JPG, PNG, etc.)",
-                    required = true,
-                    content = @Content(mediaType = MediaType.MULTIPART_FORM_DATA_VALUE)
-            )
-            @RequestParam("image") MultipartFile image
+            @RequestPart("category") String categoryRequest,
+            @RequestPart(value = "image", required = false) MultipartFile image
     ) throws IOException {
+        ObjectMapper objectMapper = new ObjectMapper();
+        CreateCategoryRequest category = objectMapper.readValue(categoryRequest, CreateCategoryRequest.class);
         ServiceCategoryDto dto = ServiceCategoryDto.builder()
-                .categoryName(categoryName)
-                .description(description)
-                .commission(commission)
-                .tags(tags)
+                .categoryName(category.getCategoryName())
+                .description(category.getDescription())
+                .commission(category.getCommission())
+                .gst(category.getGst())
+                .totalValue(category.getTotalValue())
+                .tags(category.getTags())
                 .build();
 
         return serviceCategoryService.createCategory(dto, image);
@@ -83,8 +83,11 @@ public class ServiceCategoryController {
     })
     @GetMapping("/all")
     @ResponseStatus(HttpStatus.OK)
-    public List<ServiceCategoryDto> getAll(){
-        return serviceCategoryService.getAllCategories();
+    public Page<ServiceCategoryDto> getAll(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size
+    ){
+        return serviceCategoryService.getAllCategories(page, size);
     }
 
     @Operation(summary = "get Category By Id", description = "Get  Service Category")
@@ -99,16 +102,66 @@ public class ServiceCategoryController {
         return serviceCategoryService.getCategory(categoryId);
     }
 
+    @GetMapping("/all/{categoryIds}")
+    @ResponseStatus(HttpStatus.OK)
+    public List<ServiceCategoryDto> getAllCategoryById(
+            @PathVariable List<UUID> categoryIds){
+        return serviceCategoryService.getAllCategory(categoryIds);
+    }
+
+//    @Operation(summary = "Delete a Category By Id", description = "Get  Service Category")
+//    @ApiResponses(value = {
+//            @ApiResponse(responseCode = "200",description = " Success"),
+//            @ApiResponse(responseCode = "400", description = "Invalid input"),
+//    })
+//    @DeleteMapping("/{categoryId}")
+//    @ResponseStatus(HttpStatus.OK)
+//    public String deleteCategory(
+//            @PathVariable UUID categoryId){
+//         serviceCategoryService.deleteCategory(categoryId);
+//         return  "Deleted Successfully";
+//    }
+
     @Operation(summary = "Delete a Category By Id", description = "Get  Service Category")
     @ApiResponses(value = {
-            @ApiResponse(responseCode = "200",description = " Success"),
+            @ApiResponse(responseCode = "200", description = "Success"),
             @ApiResponse(responseCode = "400", description = "Invalid input"),
     })
     @DeleteMapping("/{categoryId}")
     @ResponseStatus(HttpStatus.OK)
-    public String deleteCategory(
-            @PathVariable UUID categoryId){
-         serviceCategoryService.deleteCategory(categoryId);
-         return  "Deleted Successfully";
+    public ResponseEntity<Map<String, Object>> deleteCategory(@PathVariable UUID categoryId) {
+        serviceCategoryService.deleteCategory(categoryId);
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("status", "success");
+        response.put("message", "Category deleted successfully");
+        response.put("categoryId", categoryId);
+
+        return ResponseEntity.ok(response);
     }
+
+    @PutMapping(path = "/update/{categoryId}")
+    public ServiceCategoryDto updateCategory(
+            @PathVariable UUID categoryId,
+            @RequestPart("category") String categoryRequest,
+            @RequestPart(value = "image", required = false) MultipartFile image
+    ) throws IOException {
+        ObjectMapper objectMapper = new ObjectMapper();
+        CreateCategoryRequest category = objectMapper.readValue(categoryRequest, CreateCategoryRequest.class);
+
+        ServiceCategoryDto dto = ServiceCategoryDto.builder()
+                .categoryId(categoryId)
+                .categoryName(category.getCategoryName())
+                .description(category.getDescription())
+                .commission(category.getCommission())
+                .gst(category.getGst())
+                .totalValue(category.getTotalValue())
+                .tags(category.getTags())
+                .build();
+
+        return serviceCategoryService.updateCategory(dto, image);
+    }
+
+
+
 }

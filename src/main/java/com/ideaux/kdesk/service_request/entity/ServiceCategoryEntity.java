@@ -1,13 +1,11 @@
 package com.ideaux.kdesk.service_request.entity;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
+import java.util.List;
 import java.util.UUID;
 
 @Entity
@@ -24,7 +22,10 @@ public class ServiceCategoryEntity extends AuditEntity{
     private String categoryName;
     private String description;
     private double commission;
+    private Double totalValue;
+    private Double gst;
     private UUID imageId;
-    private String tags;
+    private List<String> tags;
+    private boolean deleted = false;
 
 }

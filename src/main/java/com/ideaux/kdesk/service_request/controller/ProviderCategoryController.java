@@ -1,9 +1,11 @@
 package com.ideaux.kdesk.service_request.controller;
 
 import com.ideaux.kdesk.service_request.entity.ProviderCategory;
+import com.ideaux.kdesk.service_request.model.ServiceCategoryDto;
 import com.ideaux.kdesk.service_request.model.providerCategory.CreateProviderCategory;
 import com.ideaux.kdesk.service_request.model.providerCategory.ProviderCategoryDto;
 import com.ideaux.kdesk.service_request.service.ProviderCategoryService;
+import com.ideaux.kdesk.service_request.service.ServiceCategoryService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -23,6 +25,8 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class ProviderCategoryController {
     private final ProviderCategoryService providerCategoryService;
+    private final ServiceCategoryService serviceCategoryService;
+
 //    @PostMapping("/debug")
 //    public ResponseEntity<?> debugRequestBody(HttpServletRequest request) throws IOException {
 //        StringBuilder requestBody = new StringBuilder();
@@ -56,6 +60,20 @@ public class ProviderCategoryController {
     @GetMapping("/{id}")
     public ProviderCategoryDto getProviderCategoryById(@PathVariable UUID id) {
         return providerCategoryService.findById(id);
+    }
+
+    @GetMapping("/category/{userId}/{categoryId}")
+    @ResponseStatus(HttpStatus.CREATED)
+    public void saveCategoryById(@PathVariable UUID userId, @PathVariable List<UUID> categoryId){
+        for (UUID id : categoryId) {
+            ServiceCategoryDto category = serviceCategoryService.getCategory(id);
+            if(category!=null) {
+                CreateProviderCategory provider = new CreateProviderCategory();
+                provider.setProviderId(userId);
+                provider.setServiceCategoryId(category.getCategoryId());
+                providerCategoryService.create(provider);
+            }
+        }
     }
 
     @Operation(summary = "Get Provider Categories by Provider ID", description = "Retrieves all categories for a provider")

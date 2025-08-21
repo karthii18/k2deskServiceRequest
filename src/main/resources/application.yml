@@ -15,9 +15,12 @@ spring:
     database-platform: org.hibernate.dialect.PostgreSQLDialect
 
   datasource:
-    url: jdbc:postgresql://${DB_HOST:localhost}:5432/kdesk_user_db
+#    url: jdbc:postgresql://${DB_HOST:localhost}:5432/kdesk_user_db
+#    username: postgres
+#    password: Test@123
+    url: jdbc:postgresql://193.35.19.192:5432/postgres
     username: postgres
-    password: Test@123
+    password: 02i&B08rbC;X)Mh7cDe+
     driver-class-name: org.postgresql.Driver
 
   servlet:
@@ -26,9 +29,24 @@ spring:
       max-file-size: 10MB
       max-request-size: 10MB
 
+    cloud:
+      gateway:
+        discovery:
+          locator:
+            enabled: true
+            lower-case-service-id: true
+
 eureka:
   client:
     serviceUrl:
-      defaultZone: http://${DISCOVERY_HOST:localhost}:8761/eureka-discovery/eureka
+        defaultZone: http://${DISCOVERY_HOST:localhost}:8761/eureka-discovery/eureka
+#       defaultZone: https://discovery.kdeskinnovations.in/eureka-discovery/eureka
     healthcheck:
       enabled: true
+
+
+razorpay:
+    api:
+      key: rzp_test_EseZC0DKOAXWi8
+      secret: NIsSsYV9F0WujQUMaFL92cVS
+
